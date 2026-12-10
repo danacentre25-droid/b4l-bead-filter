@@ -201,7 +201,7 @@ async function main() {
 
   // Row format for B4L (keep in sync with B4L storefront scripts):
   // [0:id, 1:name, 2:url, 3:image, 4:price, 5:size, 6:shape, 7:color, 8:treatment, 9:material, 10:priceA, 11:priceB, 12:priceC, 13:minQty, 14:stone]
-  const byCat = {};
+  const byCat = {}, seenByCat = {};
   for (const p of products) {
     const cf = {};
     for (const f of p.custom_fields || []) cf[f.name] = f.value;
@@ -227,8 +227,11 @@ async function main() {
       minQty,
       stone
     ];
-    for (const cid of p.categories || []) {
+    for (const cid of new Set(p.categories || [])) {
       if (!catPath[cid]) continue;
+      const seen = seenByCat[cid] || (seenByCat[cid] = new Set());
+      if (seen.has(p.id)) continue;
+      seen.add(p.id);
       (byCat[cid] = byCat[cid] || []).push(row);
     }
   }
